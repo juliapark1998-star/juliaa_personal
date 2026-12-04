@@ -368,7 +368,7 @@
           <span class="app-icon kakaobank" aria-hidden="true">B</span>
           <span class="app-meta">
             <span class="app-name">카카오뱅크</span>
-            <span class="app-sub">앱 열기</span>
+            <span class="app-sub">복사 후 앱 열기</span>
           </span>
         </button>
 
@@ -437,6 +437,8 @@
 
     // 숫자만 추출 (앱 딥링크 및 붙여넣기 호환용)
     const rawAccount = PAYMENT_CONFIG.accountNumber.replace(/[^0-9]/g, '');
+    // 은행명 + 계좌번호 (카카오뱅크 클립보드 자동 인식용)
+    const fullAccountText = `${PAYMENT_CONFIG.bankName} ${PAYMENT_CONFIG.accountNumber}`;
 
     let toastTimer = null;
     let copyBtnTimer = null;
@@ -495,8 +497,8 @@
       }, 1800);
     }
 
-    async function handleCopyAccount(customToastMessage) {
-      const ok = await copyToClipboard(rawAccount);
+    async function handleCopyAccount(customToastMessage, textToCopy = rawAccount) {
+      const ok = await copyToClipboard(textToCopy);
       if (ok) {
         setCopyButtonFeedback();
         showToast(customToastMessage || '계좌번호가 복사되었습니다.');
@@ -527,7 +529,7 @@
       }
 
       if (appKey === 'kakaobank') {
-        await handleCopyAccount('계좌번호 복사 완료! 카카오뱅크를 엽니다.');
+        await handleCopyAccount('은행+계좌 복사 완료! 카카오뱅크를 엽니다.', fullAccountText);
         setTimeout(() => openAppUrl('kakaobank://'), 180);
         return;
       }
